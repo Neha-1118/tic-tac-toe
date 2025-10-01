@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+      color: white;
+    }
+    .game-container {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 25px;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    }
+    h1 {
+      margin-bottom: 20px;
+      font-size: 2rem;
+      color: #ffeb3b;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 15px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .cell {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 2.5rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: inset 0 0 15px rgba(255,255,255,0.2);
+    }
+    .cell:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(1.05);
+    }
+    .cell.star { color: #ffcc00; text-shadow: 0 0 15px #ffcc00; }
+    .cell.moon { color: #80d8ff; text-shadow: 0 0 15px #80d8ff; }
+    .status {
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      color: #fff;
+    }
+    .btn {
+      background: #ff4081;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .btn:hover {
+      background: #f50057;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>🌟 Tic Tac Toe 🌙</h1>
+    <div class="status" id="status">Player 🌟's Turn</div>
+    <div class="board" id="board">
+      <div class="cell" data-index="0"></div>
+      <div class="cell" data-index="1"></div>
+      <div class="cell" data-index="2"></div>
+      <div class="cell" data-index="3"></div>
+      <div class="cell" data-index="4"></div>
+      <div class="cell" data-index="5"></div>
+      <div class="cell" data-index="6"></div>
+      <div class="cell" data-index="7"></div>
+      <div class="cell" data-index="8"></div>
+    </div>
+    <button class="btn" onclick="restartGame()">Restart</button>
+  </div>
+
+  <script>
+    const board = document.getElementById("board");
+    const cells = document.querySelectorAll(".cell");
+    const statusText = document.getElementById("status");
+
+    let currentPlayer = "🌟"; // Player 1
+    let gameActive = true;
+    let gameState = ["", "", "", "", "", "", "", "", ""];
+
+    const winConditions = [
+      [0,1,2], [3,4,5], [6,7,8],  // Rows
+      [0,3,6], [1,4,7], [2,5,8],  // Columns
+      [0,4,8], [2,4,6]            // Diagonals
+    ];
+
+    cells.forEach(cell => cell.addEventListener("click", handleClick));
+
+    function handleClick(e) {
+      const cell = e.target;
+      const index = cell.getAttribute("data-index");
+
+      if (gameState[index] !== "" || !gameActive) return;
+
+      gameState[index] = currentPlayer;
+      cell.textContent = currentPlayer;
+      cell.classList.add(currentPlayer === "🌟" ? "star" : "moon");
+
+      if (checkWinner()) {
+        statusText.textContent = `🎉 Player ${currentPlayer} Wins!`;
+        gameActive = false;
+      } else if (!gameState.includes("")) {
+        statusText.textContent = "It's a Draw! 🤝";
+        gameActive = false;
+      } else {
+        currentPlayer = currentPlayer === "🌟" ? "🌙" : "🌟";
+        statusText.textContent = `Player ${currentPlayer}'s Turn`;
+      }
+    }
+
+    function checkWinner() {
+      return winConditions.some(condition => {
+        return condition.every(index => gameState[index] === currentPlayer);
+      });
+    }
+
+    function restartGame() {
+      gameActive = true;
+      currentPlayer = "🌟";
+      gameState = ["", "", "", "", "", "", "", "", ""];
+      statusText.textContent = `Player ${currentPlayer}'s Turn`;
+      cells.forEach(cell => {
+        cell.textContent = "";
+        cell.classList.remove("star", "moon");
+      });
+    }
+  </script>
+</body>
+</html>
